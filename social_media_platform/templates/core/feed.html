@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Feed - ConnectSphere{% endblock %}
+{% block content %}
+<div class="feed-layout">
+    <main class="feed-main">
+        <div class="card create-post-card">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ form.content }}
+                <div class="form-row">
+                    <label class="file-label">
+                        📷 Photo
+                        {{ form.image }}
+                    </label>
+                    <button type="submit" class="btn-primary">Post</button>
+                </div>
+            </form>
+        </div>
+
+        {% for post in posts %}
+        <div class="card post-card" data-post-id="{{ post.id }}">
+            <div class="post-header">
+                <a href="{% url 'profile' post.author.username %}" class="post-avatar-link">
+                    <img src="{{ post.author.profile.profile_pic.url }}" class="avatar" alt="{{ post.author.username }}">
+                </a>
+                <div>
+                    <a href="{% url 'profile' post.author.username %}" class="post-author">{{ post.author.username }}</a>
+                    <div class="post-time">{{ post.created_at|timesince }} ago</div>
+                </div>
+                {% if post.author == user %}
+                <form method="post" action="{% url 'delete_post' post.id %}" class="delete-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-icon" title="Delete post">🗑</button>
+                </form>
+                {% endif %}
+            </div>
+
+            <p class="post-content">{{ post.content }}</p>
+            {% if post.image %}
+                <img src="{{ post.image.url }}" class="post-image" alt="Post image">
+            {% endif %}
+
+            <div class="post-actions">
+                <button class="like-btn {% if user in post.likes.all %}liked{% endif %}" data-post-id="{{ post.id }}">
+                    <span class="like-icon">{% if user in post.likes.all %}❤️{% else %}🤍{% endif %}</span>
+                    <span class="like-count">{{ post.total_likes }}</span>
+                </button>
+                <button class="comment-toggle-btn" data-post-id="{{ post.id }}">
+                    💬 <span class="comment-count">{{ post.total_comments }}</span>
+                </button>
+            </div>
+
+            <div class="comments-section" id="comments-{{ post.id }}" style="display:none;">
+                <div class="comments-list">
+                    {% for comment in post.comments.all %}
+                    <div class="comment">
+                        <strong>{{ comment.author.username }}</strong> {{ comment.content }}
+                    </div>
+                    {% endfor %}
+                </div>
+                <form class="comment-form" data-post-id="{{ post.id }}">
+                    <input type="text" name="content" placeholder="Write a comment..." required>
+                    <button type="submit" class="btn-secondary">Send</button>
+                </form>
+            </div>
+        </div>
+        {% empty %}
+        <div class="card empty-state">
+            <p>No posts yet. Follow some users or create your first post!</p>
+        </div>
+        {% endfor %}
+    </main>
+
+    <aside class="feed-sidebar">
+        <div class="card">
+            <h3>Suggested Users</h3>
+            {% for su in suggested_users %}
+            <div class="suggested-user">
+                <a href="{% url 'profile' su.username %}" class="suggested-user-link">
+                    <img src="{{ su.profile.profile_pic.url }}" class="avatar-sm" alt="{{ su.username }}">
+                    <span>{{ su.username }}</span>
+                </a>
+                <button class="follow-btn-mini" data-username="{{ su.username }}">Follow</button>
+            </div>
+            {% empty %}
+            <p class="muted-text">No suggestions right now.</p>
+            {% endfor %}
+        </div>
+    </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Post - ConnectSphere{% endblock %}
+{% block content %}
+<div class="card post-card" data-post-id="{{ post.id }}">
+    <div class="post-header">
+        <img src="{{ post.author.profile.profile_pic.url }}" class="avatar" alt="{{ post.author.username }}">
+        <div>
+            <a href="{% url 'profile' post.author.username %}" class="post-author">{{ post.author.username }}</a>
+            <div class="post-time">{{ post.created_at|timesince }} ago</div>
+        </div>
+    </div>
+    <p class="post-content">{{ post.content }}</p>
+    {% if post.image %}<img src="{{ post.image.url }}" class="post-image" alt="Post image">{% endif %}
+    <div class="post-actions">
+        <button class="like-btn {% if user in post.likes.all %}liked{% endif %}" data-post-id="{{ post.id }}">
+            <span class="like-icon">{% if user in post.likes.all %}❤️{% else %}🤍{% endif %}</span>
+            <span class="like-count">{{ post.total_likes }}</span>
+        </button>
+        <span class="comment-toggle-btn">💬 <span class="comment-count">{{ post.total_comments }}</span></span>
+    </div>
+
+    <div class="comments-section" style="display:block;">
+        <div class="comments-list">
+            {% for comment in post.comments.all %}
+            <div class="comment">
+                <strong>{{ comment.author.username }}</strong> {{ comment.content }}
+                <span class="comment-time">{{ comment.created_at|timesince }} ago</span>
+            </div>
+            {% endfor %}
+        </div>
+        <form class="comment-form" data-post-id="{{ post.id }}">
+            <input type="text" name="content" placeholder="Write a comment..." required>
+            <button type="submit" class="btn-secondary">Send</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

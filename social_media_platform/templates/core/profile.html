@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}{{ profile_user.username }} - ConnectSphere{% endblock %}
+{% block content %}
+<div class="card profile-header">
+    <img src="{{ profile_user.profile.profile_pic.url }}" class="avatar-lg" alt="{{ profile_user.username }}">
+    <div class="profile-info">
+        <div class="profile-top-row">
+            <h2>{{ profile_user.username }}</h2>
+            {% if profile_user == user %}
+                <a href="{% url 'edit_profile' %}" class="btn-secondary">Edit Profile</a>
+            {% else %}
+                <button class="follow-btn" data-username="{{ profile_user.username }}">
+                    {% if is_following %}Unfollow{% else %}Follow{% endif %}
+                </button>
+            {% endif %}
+        </div>
+        {% if profile_user.first_name or profile_user.last_name %}
+            <p class="full-name">{{ profile_user.first_name }} {{ profile_user.last_name }}</p>
+        {% endif %}
+        <p class="bio">{{ profile_user.profile.bio|default:"No bio yet." }}</p>
+        <div class="profile-stats">
+            <div><strong>{{ profile_user.profile.post_count }}</strong> Posts</div>
+            <div><strong class="follower-count">{{ profile_user.profile.follower_count }}</strong> Followers</div>
+            <div><strong>{{ profile_user.profile.following_count }}</strong> Following</div>
+        </div>
+    </div>
+</div>
+
+<div class="profile-posts">
+    {% for post in posts %}
+    <div class="card post-card" data-post-id="{{ post.id }}">
+        <div class="post-header">
+            <img src="{{ post.author.profile.profile_pic.url }}" class="avatar" alt="{{ post.author.username }}">
+            <div>
+                <span class="post-author">{{ post.author.username }}</span>
+                <div class="post-time">{{ post.created_at|timesince }} ago</div>
+            </div>
+        </div>
+        <p class="post-content">{{ post.content }}</p>
+        {% if post.image %}<img src="{{ post.image.url }}" class="post-image" alt="Post image">{% endif %}
+        <div class="post-actions">
+            <button class="like-btn {% if user in post.likes.all %}liked{% endif %}" data-post-id="{{ post.id }}">
+                <span class="like-icon">{% if user in post.likes.all %}❤️{% else %}🤍{% endif %}</span>
+                <span class="like-count">{{ post.total_likes }}</span>
+            </button>
+            <a href="{% url 'post_detail' post.id %}" class="comment-toggle-btn">💬 {{ post.total_comments }}</a>
+        </div>
+    </div>
+    {% empty %}
+    <div class="card empty-state"><p>No posts yet.</p></div>
+    {% endfor %}
+</div>
+{% endblock %}
